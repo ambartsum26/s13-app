@@ -49,7 +49,7 @@ const I = {
         cancel: "Отмена",
         ok: "ОК",
         confirm: "Подтвердить",
-        cantIssue: "Этот участок пока нельзя выдать. До годовщины сдачи должно оставаться не больше трёх месяцев.",
+        cantIssue: "Этот участок пока нельзя выдать. До годовщины сдачи должно оставаться не больше 90 дней.",
         publisherExists: "Такой возвещатель уже есть в базе.",
         firstPublisher: "Сначала добавьте возвещателя в базу.",
         alreadyIssued: "Этот участок уже выдан.",
@@ -104,7 +104,7 @@ const I = {
         cancel: "Annuler",
         ok: "OK",
         confirm: "Confirmer",
-        cantIssue: "Ce territoire ne peut pas encore être attribué. Il doit rester au maximum trois mois avant l’anniversaire du dernier retour.",
+        cantIssue: "Ce territoire ne peut pas encore être attribué. Il doit rester au maximum 90 jours avant l’anniversaire du dernier retour.",
         publisherExists: "Ce proclamateur existe déjà.",
         firstPublisher: "Ajoutez d’abord un proclamateur dans la base.",
         alreadyIssued: "Ce territoire est déjà attribué.",
@@ -203,10 +203,11 @@ function addCalendarMonths(value, months) {
 }
 
 function firstIssueDate(value) {
-    // Open exactly three calendar months before the return anniversary.
+    // Open exactly 90 calendar days before the return anniversary.
     const anniversary = addCalendarYears(value, 1);
     if (!anniversary) return null;
-    return addCalendarMonths(dateStr(anniversary), -3);
+    anniversary.setDate(anniversary.getDate() - 90);
+    return anniversary;
 }
 
 function localDate(d) {
