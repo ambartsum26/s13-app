@@ -49,7 +49,7 @@ const I = {
         cancel: "Отмена",
         ok: "ОК",
         confirm: "Подтвердить",
-        cantIssue: "Этот участок пока нельзя выдать. На счётчике должно остаться не больше 90 дней.",
+        cantIssue: "Этот участок пока нельзя выдать. На счётчике должно остаться не больше 60 дней.",
         publisherExists: "Такой возвещатель уже есть в базе.",
         firstPublisher: "Сначала добавьте возвещателя в базу.",
         alreadyIssued: "Этот участок уже выдан.",
@@ -104,7 +104,7 @@ const I = {
         cancel: "Annuler",
         ok: "OK",
         confirm: "Confirmer",
-        cantIssue: "Ce territoire ne peut pas encore être attribué. Le compteur doit indiquer 90 jours ou moins.",
+        cantIssue: "Ce territoire ne peut pas encore être attribué. Le compteur doit indiquer 60 jours ou moins.",
         publisherExists: "Ce proclamateur existe déjà.",
         firstPublisher: "Ajoutez d’abord un proclamateur dans la base.",
         alreadyIssued: "Ce territoire est déjà attribué.",
@@ -203,8 +203,8 @@ function addCalendarMonths(value, months) {
 }
 
 // The existing card countdown ends 90 days before the anniversary.
-// Allow issue as soon as that countdown reaches 90, inclusive.
-function firstIssueDate(value, advanceDays = 90) {
+// Allow issue as soon as that countdown reaches 60, inclusive.
+function firstIssueDate(value, advanceDays = 60) {
     const anniversary = addCalendarYears(value, 1);
     if (!anniversary) return null;
     anniversary.setDate(anniversary.getDate() - 90 - advanceDays);
