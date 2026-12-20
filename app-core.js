@@ -49,7 +49,7 @@ const I = {
         cancel: "Отмена",
         ok: "ОК",
         confirm: "Подтвердить",
-        cantIssue: "Этот участок пока нельзя выдать. С момента последней сдачи должен пройти один год.",
+        cantIssue: "Этот участок пока нельзя выдать. До годовщины сдачи должно оставаться не больше трёх месяцев.",
         publisherExists: "Такой возвещатель уже есть в базе.",
         firstPublisher: "Сначала добавьте возвещателя в базу.",
         alreadyIssued: "Этот участок уже выдан.",
@@ -104,7 +104,7 @@ const I = {
         cancel: "Annuler",
         ok: "OK",
         confirm: "Confirmer",
-        cantIssue: "Ce territoire ne peut pas encore être attribué. Un an doit s'écouler depuis son dernier retour.",
+        cantIssue: "Ce territoire ne peut pas encore être attribué. Il doit rester au maximum trois mois avant l’anniversaire du dernier retour.",
         publisherExists: "Ce proclamateur existe déjà.",
         firstPublisher: "Ajoutez d’abord un proclamateur dans la base.",
         alreadyIssued: "Ce territoire est déjà attribué.",
@@ -202,8 +202,11 @@ function addCalendarMonths(value, months) {
     return target;
 }
 
-function addYear(value) {
-    return addCalendarYears(value, 1);
+function firstIssueDate(value) {
+    // Open exactly three calendar months before the return anniversary.
+    const anniversary = addCalendarYears(value, 1);
+    if (!anniversary) return null;
+    return addCalendarMonths(dateStr(anniversary), -3);
 }
 
 function localDate(d) {
@@ -242,14 +245,14 @@ function activeHistory(t) {
 function canIssue(t) {
     if (activeHistory(t)) return false;
     const completed = latestCompleted(t);
-    const availableDate = completed && addYear(completed.returnedAt);
+    const availableDate = completed && firstIssueDate(completed.returnedAt);
     if (!availableDate) return true;
     return parseDate(dateStr()) >= availableDate;
 }
 
 function waitDays(t) {
     const completed = latestCompleted(t);
-    const availableDate = completed && addYear(completed.returnedAt);
+    const availableDate = completed && firstIssueDate(completed.returnedAt);
     if (!availableDate) return 0;
     return Math.max(0, daysBetween(parseDate(dateStr()), availableDate));
 }
@@ -651,7 +654,7 @@ function renderTerritories() {
                     <p class="text-[11px] text-slate-300">${tr('due')} <b>${due}</b></p>`;
         } else if (isWaiting) {
             info = `<p class="text-[11px] text-amber-100/80">${tr('lastReturn')} <b>${fmt(lastDone.returnedAt)}</b></p>
-                    <p class="text-[11px] text-amber-100/80">${tr('again')} <b>${fmt(localDate(addYear(lastDone.returnedAt)))}</b></p>
+                    <p class="text-[11px] text-amber-100/80">${tr('again')} <b>${fmt(localDate(firstIssueDate(lastDone.returnedAt)))}</b></p>
                     <p class="text-[11px] text-amber-300">${tr('daysAgain')} <b class="text-white">${waitDays(t)}</b> ${tr('days')}</p>`;
         } else {
             info = `<p class="italic text-slate-300/70">${tr('nobody')}</p>`;
@@ -739,7 +742,7 @@ window.issueTerritory = async id => {
 
     if (!canIssue(t)) {
         const completed = latestCompleted(t);
-        alert(`${tr('cantIssue')}\n\n${tr('lastReturn')} ${fmt(completed.returnedAt)}\n${tr('again')} ${fmt(localDate(addYear(completed.returnedAt)))}`);
+        alert(`${tr('cantIssue')}\n\n${tr('lastReturn')} ${fmt(completed.returnedAt)}\n${tr('again')} ${fmt(localDate(firstIssueDate(completed.returnedAt)))}`);
         return;
     }
 
