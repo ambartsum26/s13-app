@@ -49,7 +49,7 @@ const I = {
         cancel: "Отмена",
         ok: "ОК",
         confirm: "Подтвердить",
-        cantIssue: "Этот участок пока нельзя выдать. До годовщины сдачи должно оставаться не больше 90 дней.",
+        cantIssue: "Этот участок пока нельзя выдать. На счётчике должно остаться не больше 90 дней.",
         publisherExists: "Такой возвещатель уже есть в базе.",
         firstPublisher: "Сначала добавьте возвещателя в базу.",
         alreadyIssued: "Этот участок уже выдан.",
@@ -104,7 +104,7 @@ const I = {
         cancel: "Annuler",
         ok: "OK",
         confirm: "Confirmer",
-        cantIssue: "Ce territoire ne peut pas encore être attribué. Il doit rester au maximum 90 jours avant l’anniversaire du dernier retour.",
+        cantIssue: "Ce territoire ne peut pas encore être attribué. Le compteur doit indiquer 90 jours ou moins.",
         publisherExists: "Ce proclamateur existe déjà.",
         firstPublisher: "Ajoutez d’abord un proclamateur dans la base.",
         alreadyIssued: "Ce territoire est déjà attribué.",
@@ -202,11 +202,12 @@ function addCalendarMonths(value, months) {
     return target;
 }
 
-function firstIssueDate(value) {
-    // Open exactly 90 calendar days before the return anniversary.
+// The existing card countdown ends 90 days before the anniversary.
+// Allow issue as soon as that countdown reaches 90, inclusive.
+function firstIssueDate(value, advanceDays = 90) {
     const anniversary = addCalendarYears(value, 1);
     if (!anniversary) return null;
-    anniversary.setDate(anniversary.getDate() - 90);
+    anniversary.setDate(anniversary.getDate() - 90 - advanceDays);
     return anniversary;
 }
 
@@ -253,7 +254,7 @@ function canIssue(t) {
 
 function waitDays(t) {
     const completed = latestCompleted(t);
-    const availableDate = completed && firstIssueDate(completed.returnedAt);
+    const availableDate = completed && firstIssueDate(completed.returnedAt, 0);
     if (!availableDate) return 0;
     return Math.max(0, daysBetween(parseDate(dateStr()), availableDate));
 }
